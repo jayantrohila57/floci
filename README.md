@@ -4,7 +4,7 @@ Local [Floci](https://floci.io/floci/) stack for development: a fast, open-sourc
 
 All emulated services are available at a single endpoint (default `http://127.0.0.1:4566`). Dummy credentials are enough — no AWS account required.
 
-**Docs:** [Quick start](https://floci.io/floci/getting-started/quick-start/) · [Docker Compose](https://floci.io/floci/configuration/docker-compose/) · [AWS CLI & SDK](https://floci.io/floci/getting-started/aws-setup/) · [Installation](https://floci.io/floci/getting-started/installation/)
+**Docs:** [Quick start](https://floci.io/floci/getting-started/quick-start/) · [Docker Compose](https://floci.io/floci/configuration/docker-compose/) · [AWS CLI & SDK](https://floci.io/floci/getting-started/aws-setup/) · [Installation](https://floci.io/floci/getting-started/installation/) · [Changelog](CHANGELOG.md)
 
 ## Prerequisites
 
@@ -15,6 +15,9 @@ All emulated services are available at a single endpoint (default `http://127.0.
 
 ```
 floci/
+├── AGENTS.md        # release workflow for agents & maintainers
+├── VERSION          # current repo version (see Releases)
+├── CHANGELOG.md
 ├── infra/
 │   ├── compose/     # compose.yaml + .env
 │   └── data/        # persistent emulator state (gitignored)
@@ -209,6 +212,24 @@ rm -rf infra/data/*
 - `infra/data/**` is gitignored; it holds JSON/WAL files for emulated AWS resources.
 - Floci is bound to loopback only — not exposed on all interfaces.
 - For ElastiCache, RDS, Lambda against real sidecar containers, or ECR push/pull workflows, see the [upstream Docker Compose guide](https://floci.io/floci/configuration/docker-compose/) (extra ports, Docker socket, networks).
+
+## Releases
+
+**Current version:** [`VERSION`](VERSION) · **History:** [`CHANGELOG.md`](CHANGELOG.md) · **Full process:** [`AGENTS.md`](AGENTS.md#release-workflow-checklist)
+
+| What | Where |
+|------|--------|
+| Version number | [`VERSION`](VERSION) |
+| What changed | [`CHANGELOG.md`](CHANGELOG.md) |
+| Release marker | Annotated git tag `vX.Y.Z` on the release commit |
+| Step-by-step (review staged/unstaged → changelog → readme → version → commit → tag) | [`AGENTS.md`](AGENTS.md) |
+
+Quick check after a release:
+
+```bash
+cat VERSION
+git describe --tags --always
+```
 
 ## About Floci
 

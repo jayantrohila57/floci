@@ -1,0 +1,79 @@
+# Changelog
+
+Notable project changes, newest first.
+
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Versioning](https://semver.org/spec/v2.0.0.html) · [How to release](AGENTS.md#release-workflow-checklist)
+
+---
+
+## Unreleased
+
+_Nothing yet._
+
+---
+
+## 0.1.1 — 2026-11-29
+
+Release metadata and version tracking.
+
+### Repository
+
+- **`VERSION`** — current repo version (matches latest git tag).
+- **`CHANGELOG.md`** — readable release history.
+- **`AGENTS.md`** — agent/maintainer release checklist (staged + unstaged review → changelog → readme → `VERSION` → commit → tag).
+- **README** — [Releases](README.md#releases) links to `AGENTS.md`.
+
+---
+
+## 0.1.0 — 2026-11-29
+
+First usable local dev stack: docs, scripts, persistent Floci data, and a shared Docker network.
+
+### Documentation
+
+- **README** — quick start, `scripts/run`, host vs Compose AWS CLI, SDK notes, smoke tests, ops.
+
+### Scripts
+
+- **`scripts/run`** — run helpers by name (`./scripts/run health`).
+- **`scripts/health.sh`** — show Floci’s Docker healthcheck (same signal Compose uses for `service_healthy`).
+
+### Repository
+
+- **`.gitignore`** — ignore emulator state under `infra/data/`.
+- **Placeholders** — `infra/data/.gitkeep`, `src/.gitkeep`.
+
+### Docker Compose
+
+| Area | Change |
+|------|--------|
+| Storage | `FLOCI_STORAGE_MODE=persistent`; mount `infra/data` → `/app/data` |
+| Network | Bridge network `cloud` for `floci` and `aws-cli` |
+| Startup order | `aws-cli` waits for healthy `floci` (`depends_on` + `condition: service_healthy`) |
+
+### Environment (`.env`)
+
+- `FLOCI_STORAGE_MODE=persistent`
+- `FLOCI_STORAGE_PERSISTENT_PATH=/app/data`
+
+---
+
+## 0.0.1 — 2026-11-29
+
+Minimal Compose scaffold to run Floci locally.
+
+### Docker Compose
+
+- **`floci`** — image `floci/floci:latest`, bound to `127.0.0.1` on `${FLOCI_PORT}`.
+- **`aws-cli`** — optional; profile `tools`, talks to `http://floci:4566` on the Compose network.
+
+### Environment (`.env`)
+
+| Variable | Role |
+|----------|------|
+| `FLOCI_PORT` / `FLOCI_INNER_PORT` | Host and container port (default `4566`) |
+| `AWS_*` | Dummy credentials; endpoint `http://floci:4566` for the tools profile |
+
+### Repository
+
+- `infra/data/.gitkeep`, `src/.gitkeep` so empty dirs exist in git.
