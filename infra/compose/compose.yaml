@@ -1,0 +1,19 @@
+name: floci
+
+services:
+  floci:
+    container_name: floci
+    image: floci/floci:latest
+    ports:
+      - "127.0.0.1:${FLOCI_PORT}:${FLOCI_INNER_PORT}"
+
+  aws-cli:
+    container_name: aws-cli
+    image: amazon/aws-cli:latest
+    profiles: ["tools"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+      AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL}
+      AWS_PAGER: "${AWS_PAGER}" 
