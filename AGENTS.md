@@ -119,3 +119,9 @@ git tag -a vX.Y.Z -m "X.Y.Z"
 
 - Never change `git config`, force-push `main`, or skip hooks unless the user explicitly requests it.
 - Do not commit `.env` secrets or `infra/data/**` emulator state.
+
+## GitHub (this repo)
+
+- Use **jayantrohila57** for `origin`, `gh`, and any URLs documented here.
+- Prefer `https://github.com/jayantrohila57/<repo>.git` for push (matches `gh` for that account).
+- Do not record other GitHub accounts in this repo’s docs, config, or commits.

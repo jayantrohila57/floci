@@ -17,6 +17,7 @@ All emulated services use one endpoint. Dummy credentials are enough — no AWS 
 
 ```
 floci/
+├── .cursor/rules/   # agent notes (GitHub: jayantrohila57)
 ├── .github/         # CI (Compose config check), issue/PR templates
 ├── AGENTS.md        # release workflow for agents & maintainers
 ├── CONTRIBUTING.md
@@ -224,17 +225,21 @@ rm -rf infra/data/*
 - Floci is bound to loopback only — not exposed on all interfaces.
 - For ElastiCache, RDS, Lambda against real sidecar containers, or ECR push/pull workflows, see the [upstream Docker Compose guide](https://floci.io/floci/configuration/docker-compose/) (extra ports, Docker socket, networks).
 
-## Publish on GitHub
+## GitHub
 
-After creating an empty repo on GitHub (no README/license — this repo already has them):
+**Live repo:** https://github.com/jayantrohila57/floci
+
+Clone, then push (HTTPS — matches `gh` for **jayantrohila57**):
 
 ```bash
-git remote add origin git@github.com:jayantrohila57/floci.git
-# or: git remote add origin https://github.com/jayantrohila57/floci.git
-git push -u origin main --tags
+git clone https://github.com/jayantrohila57/floci.git
+cd floci
+cp infra/compose/.env.example infra/compose/.env
 ```
 
-Repo URL: https://github.com/jayantrohila57/floci
+```bash
+git push origin main --tags
+```
 
 Suggested repo **topics:** `floci`, `localstack-alternative`, `aws`, `docker-compose`, `local-development`.
 

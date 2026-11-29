@@ -12,6 +12,21 @@ _Nothing yet._
 
 ---
 
+## 0.2.3 — 2026-11-29
+
+Personal GitHub account conventions for this repo.
+
+### Added
+
+- **`.cursor/rules/personal-github.mdc`** — use `jayantrohila57` for remotes and `gh`
+
+### Changed
+
+- **AGENTS.md** — GitHub section for this repo
+- **README** — live repo clone/push (HTTPS); layout notes
+
+---
+
 ## 0.2.2 — 2026-11-29
 
 ### Documentation
