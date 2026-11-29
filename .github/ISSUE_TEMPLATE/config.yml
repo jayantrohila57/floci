@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Floci upstream docs
+    url: https://floci.io/floci/
+    about: Emulator behavior, supported AWS services, and image configuration

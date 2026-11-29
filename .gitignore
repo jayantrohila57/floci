@@ -3,5 +3,14 @@
 .env.*
 !.env.example
 
-# Emulator state
-infra/data/
+# Emulator state (keep .gitkeep)
+infra/data/*
+!infra/data/.gitkeep
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

@@ -12,6 +12,22 @@ _Nothing yet._
 
 ---
 
+## 0.2.1 — 2026-11-29
+
+GitHub-ready metadata, CI, and contributor docs.
+
+### Added
+
+- **LICENSE** (MIT), **CONTRIBUTING.md**
+- **`.github/`** — Compose `config` workflow; issue and PR templates
+- **README** — GitHub publish steps, license and contributing links
+
+### Changed
+
+- **`.gitignore`** — `infra/data/*` with `.gitkeep` exception; editor/OS files
+
+---
+
 ## 0.2.0 — 2026-11-29
 
 Split Compose into include files; track `.env.example` instead of `.env`.

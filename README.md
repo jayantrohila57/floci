@@ -1,10 +1,12 @@
 # floci
 
-Local [Floci](https://floci.io/floci/) stack for development: a fast, open-source AWS API emulator in Docker, with persistent state under `infra/data` and an optional `aws-cli` sidecar on the Compose network.
+Docker Compose stack for local **[Floci](https://floci.io/floci/)** — AWS API emulation on `127.0.0.1:4566`, persistent state under `infra/data`, optional `aws-cli` on the `cloud` network.
 
-All emulated services are available at a single endpoint (default `http://127.0.0.1:4566`). Dummy credentials are enough — no AWS account required.
+All emulated services use one endpoint. Dummy credentials are enough — no AWS account required.
 
-**Docs:** [Quick start](https://floci.io/floci/getting-started/quick-start/) · [Docker Compose](https://floci.io/floci/configuration/docker-compose/) · [AWS CLI & SDK](https://floci.io/floci/getting-started/aws-setup/) · [Installation](https://floci.io/floci/getting-started/installation/) · [Changelog](CHANGELOG.md)
+**Docs:** [Quick start](https://floci.io/floci/getting-started/quick-start/) · [Docker Compose](https://floci.io/floci/configuration/docker-compose/) · [AWS CLI & SDK](https://floci.io/floci/getting-started/aws-setup/) · [Installation](https://floci.io/floci/getting-started/installation/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
+**License:** [MIT](LICENSE)
 
 ## Prerequisites
 
@@ -15,7 +17,10 @@ All emulated services are available at a single endpoint (default `http://127.0.
 
 ```
 floci/
+├── .github/         # CI (Compose config check), issue/PR templates
 ├── AGENTS.md        # release workflow for agents & maintainers
+├── CONTRIBUTING.md
+├── LICENSE
 ├── VERSION          # current repo version (see Releases)
 ├── CHANGELOG.md
 ├── infra/
@@ -218,6 +223,19 @@ rm -rf infra/data/*
 - `infra/data/**` is gitignored; it holds JSON/WAL files for emulated AWS resources.
 - Floci is bound to loopback only — not exposed on all interfaces.
 - For ElastiCache, RDS, Lambda against real sidecar containers, or ECR push/pull workflows, see the [upstream Docker Compose guide](https://floci.io/floci/configuration/docker-compose/) (extra ports, Docker socket, networks).
+
+## Publish on GitHub
+
+After creating an empty repo on GitHub (no README/license — this repo already has them):
+
+```bash
+git remote add origin git@github.com:YOUR_USER/floci.git   # or https://github.com/YOUR_USER/floci.git
+git push -u origin main --tags
+```
+
+Suggested repo **topics:** `floci`, `localstack-alternative`, `aws`, `docker-compose`, `local-development`.
+
+CI runs [`docker compose … config`](.github/workflows/compose.yml) on push/PR to `main`.
 
 ## Releases
 
