@@ -31,6 +31,7 @@ This repo wires Floci with:
 - **Persistent storage** via `FLOCI_STORAGE_MODE=persistent` and a bind mount to `infra/data`
 - **`cloud` network** (bridge) — `floci` and `aws-cli` share it; attach other Compose services here to reach `http://floci:4566`
 - **`aws-cli` service** (Compose profile `tools`) on `cloud`, with `depends_on` **healthy** so CLI runs only after Floci passes its image healthcheck
+- **Hardened `floci` container** — CPU/RAM limits, `unless-stopped` restart, dropped capabilities, read-only root with `tmpfs` for temp dirs (see `.env`)
 
 ## Quick start
 
@@ -174,7 +175,7 @@ aws dynamodb create-table \
 
 | Service | Role |
 |---------|------|
-| `floci` | Image `floci/floci:latest`; network `cloud`; port `127.0.0.1:${FLOCI_PORT}` → `${FLOCI_INNER_PORT}`; data volume `../data` → `${FLOCI_STORAGE_PERSISTENT_PATH}`. Healthcheck comes from the image (used by Compose `service_healthy`). |
+| `floci` | Image `floci/floci:latest`; network `cloud`; localhost port; persistent `../data` mount; CPU/RAM/restart from env; read-only root + `tmpfs` (`/tmp`, `/var/tmp`); capabilities dropped except minimal set. Image healthcheck drives `service_healthy`. |
 | `aws-cli` | Profile `tools`; `amazon/aws-cli:latest` on `cloud`; `depends_on` floci with `condition: service_healthy`. |
 | `cloud` | Bridge network shared by stack services. |
 
@@ -188,6 +189,9 @@ Set in `infra/compose/.env`:
 | `FLOCI_INNER_PORT` | `4566` | Container port |
 | `FLOCI_STORAGE_MODE` | `persistent` | Keep state on disk between restarts |
 | `FLOCI_STORAGE_PERSISTENT_PATH` | `/app/data` | Path inside the container (mounted from `infra/data`) |
+| `FLOCI_CPU_LIMIT` | `2.0` | CPU quota for the `floci` service |
+| `FLOCI_MEMORY_LIMIT` | `512m` | Memory cap for the `floci` service |
+| `FLOCI_RESTART_POLICY` | `unless-stopped` | Docker restart policy for `floci` |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `test` | For the `aws-cli` service |
 | `AWS_DEFAULT_REGION` | `ap-south-1` | Region for CLI in Compose |
 | `AWS_ENDPOINT_URL` | `http://floci:4566` | Endpoint for `aws-cli` on the Docker network |

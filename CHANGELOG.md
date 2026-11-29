@@ -12,6 +12,30 @@ _Nothing yet._
 
 ---
 
+## 0.1.2 — 2026-11-29
+
+Harden the `floci` service container (resource limits, restart, least-privilege caps, read-only root).
+
+### Docker Compose
+
+| Area | Change |
+|------|--------|
+| Resources | `cpus`, `mem_limit`, `restart` from `.env` |
+| Security | `no-new-privileges`, `cap_drop: ALL`, minimal `cap_add` |
+| Filesystem | `read_only: true`; `tmpfs` for `/tmp` and `/var/tmp` |
+
+### Environment (`.env`)
+
+- `FLOCI_CPU_LIMIT` (default `2.0`)
+- `FLOCI_MEMORY_LIMIT` (default `512m`)
+- `FLOCI_RESTART_POLICY` (default `unless-stopped`)
+
+### Documentation
+
+- **README** — resource and security env vars; updated `floci` service description.
+
+---
+
 ## 0.1.1 — 2026-11-29
 
 Release metadata and version tracking.

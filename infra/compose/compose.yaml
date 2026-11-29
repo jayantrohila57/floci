@@ -13,6 +13,25 @@ services:
       FLOCI_STORAGE_PERSISTENT_PATH: ${FLOCI_STORAGE_PERSISTENT_PATH}
     volumes:
       - ../data:${FLOCI_STORAGE_PERSISTENT_PATH}
+    cpus: ${FLOCI_CPU_LIMIT}
+    mem_limit: ${FLOCI_MEMORY_LIMIT}
+    restart: ${FLOCI_RESTART_POLICY}
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - SYS_CHROOT
+
+    read_only: true
+
+    tmpfs:
+      - /tmp
+      - /var/tmp 
 
   aws-cli:
     container_name: aws-cli
