@@ -50,7 +50,7 @@ Use this when cutting a versioned release—not for every small commit unless th
 
 - [ ] `git status` — know untracked, staged, and unstaged paths
 - [ ] `git diff` and `git diff --cached` — summarize **what** changed and **why**
-- [ ] Exclude secrets (never commit real keys in `infra/compose/.env` beyond the dummy `test` values)
+- [ ] Exclude secrets — only `infra/compose/.env.example` is committed; local `.env` stays gitignored
 
 ### 2. Update `CHANGELOG.md`
 

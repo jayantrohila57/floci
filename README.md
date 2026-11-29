@@ -19,7 +19,7 @@ floci/
 ├── VERSION          # current repo version (see Releases)
 ├── CHANGELOG.md
 ├── infra/
-│   ├── compose/     # compose.yaml + .env
+│   ├── compose/     # compose.yaml, .env.example, networks/, services/
 │   └── data/        # persistent emulator state (gitignored)
 ├── scripts/         # helpers + script runner (`run`)
 └── src/             # your application code
@@ -38,6 +38,7 @@ This repo wires Floci with:
 From the repository root:
 
 ```bash
+cp infra/compose/.env.example infra/compose/.env   # first time; edit if needed
 docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env up -d
 ```
 
@@ -181,7 +182,7 @@ aws dynamodb create-table \
 
 ## Environment variables
 
-Set in `infra/compose/.env`:
+Copy [`infra/compose/.env.example`](infra/compose/.env.example) to `infra/compose/.env` (gitignored). Variables:
 
 | Variable | Default (this repo) | Purpose |
 |----------|---------------------|---------|
@@ -213,6 +214,7 @@ rm -rf infra/data/*
 
 ## Notes
 
+- `infra/compose/.env` is gitignored — use `.env.example` as the template.
 - `infra/data/**` is gitignored; it holds JSON/WAL files for emulated AWS resources.
 - Floci is bound to loopback only — not exposed on all interfaces.
 - For ElastiCache, RDS, Lambda against real sidecar containers, or ECR push/pull workflows, see the [upstream Docker Compose guide](https://floci.io/floci/configuration/docker-compose/) (extra ports, Docker socket, networks).

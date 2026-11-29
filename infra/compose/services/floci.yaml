@@ -1,0 +1,32 @@
+services:
+  floci:
+    container_name: floci
+    image: floci/floci:latest
+    networks:
+      - cloud
+    ports:
+      - "127.0.0.1:${FLOCI_PORT}:${FLOCI_INNER_PORT}"
+    environment:
+      FLOCI_STORAGE_MODE: ${FLOCI_STORAGE_MODE}
+      FLOCI_STORAGE_PERSISTENT_PATH: ${FLOCI_STORAGE_PERSISTENT_PATH}
+    volumes:
+      - ../data:${FLOCI_STORAGE_PERSISTENT_PATH}
+    cpus: ${FLOCI_CPU_LIMIT}
+    mem_limit: ${FLOCI_MEMORY_LIMIT}
+    restart: ${FLOCI_RESTART_POLICY}
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - SYS_CHROOT
+
+    read_only: true
+
+    tmpfs:
+      - /tmp
+      - /var/tmp

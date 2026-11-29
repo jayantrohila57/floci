@@ -12,6 +12,29 @@ _Nothing yet._
 
 ---
 
+## 0.2.0 — 2026-11-29
+
+Split Compose into include files; track `.env.example` instead of `.env`.
+
+### Docker Compose
+
+| Area | Change |
+|------|--------|
+| Layout | Root `compose.yaml` uses `include` for `networks/cloud.yaml`, `services/floci.yaml`, `services/aws-cli.yaml` |
+| Behavior | Unchanged stack (Floci + optional `aws-cli` on `cloud`) |
+
+### Repository
+
+- **`.env.example`** — committed template for local `infra/compose/.env`
+- **`.gitignore`** — ignore `.env` / `.env.*` (keep `!.env.example`); keep ignoring `infra/data/`
+- **`infra/compose/.env`** — removed from git (copy from example after clone)
+
+### Documentation
+
+- **README** — layout, quick start (`cp .env.example .env`), env setup notes
+
+---
+
 ## 0.1.2 — 2026-11-29
 
 Harden the `floci` service container (resource limits, restart, least-privilege caps, read-only root).

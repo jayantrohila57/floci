@@ -1,1 +1,7 @@
-infra/data/**
+# Environment configuration
+.env
+.env.*
+!.env.example
+
+# Emulator state
+infra/data/
