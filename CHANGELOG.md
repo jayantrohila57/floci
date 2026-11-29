@@ -12,6 +12,18 @@ _Nothing yet._
 
 ---
 
+## 0.3.1 — 2026-11-29
+
+Document how to write commits and pick SemVer bumps in this repo.
+
+### Changed
+
+- **AGENTS.md** — commit message rules, release body template, semver decision order, version history map
+- **CONTRIBUTING.md** — pointers to commit and semver sections
+- **`.cursor/rules/personal-github.mdc`** — release commit and semver reminders for agents
+
+---
+
 ## 0.3.0 — 2026-11-29
 
 Configurable images, logging, and OS env presets.

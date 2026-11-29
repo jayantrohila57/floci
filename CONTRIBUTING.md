@@ -19,6 +19,10 @@ Thanks for improving this Floci dev stack.
 
 Maintainers and agents follow **[AGENTS.md](AGENTS.md)** for version bumps, changelog sections, tags, and commits.
 
+**Commit messages:** imperative subject, concrete body (especially for releases). See **[Commit messages](AGENTS.md#commit-messages)** in `AGENTS.md` — avoid vague lines like “update config”.
+
+**Version bumps:** PATCH vs MINOR vs MAJOR must match the work shipped ([Semantic versioning](AGENTS.md#semantic-versioning)). Do not bump PATCH for new env vars or services; use MINOR. Use MAJOR when pull breaks an existing setup without migration.
+
 ## Security
 
 Do not commit real AWS credentials. Local `infra/compose/.env` is gitignored; only **`.env.example`** belongs in git.
