@@ -12,6 +12,14 @@ _Nothing yet._
 
 ---
 
+## 0.2.2 — 2026-11-29
+
+### Documentation
+
+- **README** — author contact; GitHub remote URL for `jayantrohila57/floci`.
+
+---
+
 ## 0.2.1 — 2026-11-29
 
 GitHub-ready metadata, CI, and contributor docs.

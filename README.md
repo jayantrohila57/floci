@@ -6,7 +6,7 @@ All emulated services use one endpoint. Dummy credentials are enough — no AWS 
 
 **Docs:** [Quick start](https://floci.io/floci/getting-started/quick-start/) · [Docker Compose](https://floci.io/floci/configuration/docker-compose/) · [AWS CLI & SDK](https://floci.io/floci/getting-started/aws-setup/) · [Installation](https://floci.io/floci/getting-started/installation/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-**License:** [MIT](LICENSE)
+**License:** [MIT](LICENSE) · **Author:** [Jayant Rohila](https://github.com/jayantrohila57) (`jrohila55@gmail.com`)
 
 ## Prerequisites
 
@@ -229,9 +229,12 @@ rm -rf infra/data/*
 After creating an empty repo on GitHub (no README/license — this repo already has them):
 
 ```bash
-git remote add origin git@github.com:YOUR_USER/floci.git   # or https://github.com/YOUR_USER/floci.git
+git remote add origin git@github.com:jayantrohila57/floci.git
+# or: git remote add origin https://github.com/jayantrohila57/floci.git
 git push -u origin main --tags
 ```
+
+Repo URL: https://github.com/jayantrohila57/floci
 
 Suggested repo **topics:** `floci`, `localstack-alternative`, `aws`, `docker-compose`, `local-development`.
 
