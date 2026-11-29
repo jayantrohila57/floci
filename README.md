@@ -1,0 +1,215 @@
+# floci
+
+Local [Floci](https://floci.io/floci/) stack for development: a fast, open-source AWS API emulator in Docker, with persistent state under `infra/data` and an optional `aws-cli` sidecar on the Compose network.
+
+All emulated services are available at a single endpoint (default `http://127.0.0.1:4566`). Dummy credentials are enough — no AWS account required.
+
+**Docs:** [Quick start](https://floci.io/floci/getting-started/quick-start/) · [Docker Compose](https://floci.io/floci/configuration/docker-compose/) · [AWS CLI & SDK](https://floci.io/floci/getting-started/aws-setup/) · [Installation](https://floci.io/floci/getting-started/installation/)
+
+## Prerequisites
+
+- Docker 23.0+ (image layers use zstd)
+- Docker Compose v2
+
+## Layout
+
+```
+floci/
+├── infra/
+│   ├── compose/     # compose.yaml + .env
+│   └── data/        # persistent emulator state (gitignored)
+├── scripts/         # helpers + script runner (`run`)
+└── src/             # your application code
+```
+
+This repo wires Floci with:
+
+- **Localhost-only** port binding (`127.0.0.1:${FLOCI_PORT}`)
+- **Persistent storage** via `FLOCI_STORAGE_MODE=persistent` and a bind mount to `infra/data`
+- **`cloud` network** (bridge) — `floci` and `aws-cli` share it; attach other Compose services here to reach `http://floci:4566`
+- **`aws-cli` service** (Compose profile `tools`) on `cloud`, with `depends_on` **healthy** so CLI runs only after Floci passes its image healthcheck
+
+## Quick start
+
+From the repository root:
+
+```bash
+docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env up -d
+```
+
+Check status and health:
+
+```bash
+docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env ps
+# or
+./scripts/run health
+```
+
+`aws-cli` (profile `tools`) starts only after `floci` reports healthy (`service_healthy`).
+
+## Script runner
+
+Helper scripts live in `scripts/`. Use `scripts/run` from the repo root so you do not need to remember paths:
+
+```bash
+chmod +x scripts/run
+chmod +x scripts/*.sh   # once after clone if execute bits are missing
+./scripts/run health
+```
+
+`run` lists available scripts when called with no arguments or an unknown name. You can also invoke a script directly:
+
+```bash
+./scripts/health.sh
+```
+
+If you skip `chmod`, call through the shell instead (runner still works):
+
+```bash
+bash scripts/run health
+bash scripts/health.sh
+```
+
+| Script | What it does |
+|--------|----------------|
+| `health` | Prints the Floci image healthcheck definition (`docker inspect floci`). Same check Compose uses for `condition: service_healthy`. Stack must be up (`container_name: floci`). |
+
+Add new scripts as `scripts/<name>.sh` with a `#!/usr/bin/env bash` shebang; they are picked up by `./scripts/run <name>` automatically.
+
+## AWS CLI on the host
+
+Export these (or add them to your shell profile). Values match `infra/compose/.env`:
+
+```bash
+export AWS_ACCESS_KEY_ID=test
+export AWS_SECRET_ACCESS_KEY=test
+export AWS_DEFAULT_REGION=ap-south-1
+export AWS_ENDPOINT_URL=http://127.0.0.1:4566
+```
+
+Optional dedicated profile:
+
+```ini
+# ~/.aws/credentials
+[floci]
+aws_access_key_id = test
+aws_secret_access_key = test
+```
+
+```ini
+# ~/.aws/config
+[profile floci]
+region = ap-south-1
+output = json
+```
+
+```bash
+aws s3 ls --profile floci --endpoint-url http://127.0.0.1:4566
+```
+
+## AWS CLI inside Compose
+
+Credentials and endpoint are set in `.env` for the `aws-cli` service (`AWS_ENDPOINT_URL=http://floci:4566`). The service is on the `cloud` network and waits for a healthy `floci` before the container runs:
+
+```bash
+docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env \
+  --profile tools run --rm aws-cli s3 ls
+```
+
+## SDKs (boto3, AWS SDKs, Terraform, etc.)
+
+Point clients at the same endpoint and region as the CLI:
+
+| Setting | Value (defaults in this repo) |
+|--------|--------------------------------|
+| Endpoint | `http://127.0.0.1:4566` |
+| Region | `ap-south-1` |
+| Access key / secret | any non-empty strings (e.g. `test` / `test`) |
+
+For **containers on the `cloud` network**, use `http://floci:4566` instead of localhost:
+
+```yaml
+services:
+  myapp:
+    networks:
+      - cloud
+    environment:
+      AWS_ENDPOINT_URL: http://floci:4566
+
+networks:
+  cloud:
+    external: true
+    name: floci_cloud   # default project prefix + network name; confirm with `docker network ls`
+```
+
+If queue URLs or callbacks must use the service name, set `FLOCI_HOSTNAME=floci` on the Floci service (see [multi-container networking](https://floci.io/floci/configuration/docker-compose/#multi-container-networking)).
+
+## Smoke tests
+
+After Floci is up:
+
+```bash
+aws s3 mb s3://my-bucket --endpoint-url $AWS_ENDPOINT_URL
+echo "hello floci" | aws s3 cp - s3://my-bucket/hello.txt --endpoint-url $AWS_ENDPOINT_URL
+aws s3 ls s3://my-bucket --endpoint-url $AWS_ENDPOINT_URL
+
+aws sqs create-queue --queue-name orders --endpoint-url $AWS_ENDPOINT_URL
+aws sqs send-message \
+  --queue-url "$AWS_ENDPOINT_URL/000000000000/orders" \
+  --message-body '{"event":"order.placed"}' \
+  --endpoint-url $AWS_ENDPOINT_URL
+
+aws dynamodb create-table \
+  --table-name Users \
+  --attribute-definitions AttributeName=id,AttributeType=S \
+  --key-schema AttributeName=id,KeyType=HASH \
+  --billing-mode PAY_PER_REQUEST \
+  --endpoint-url $AWS_ENDPOINT_URL
+```
+
+## Compose services
+
+| Service | Role |
+|---------|------|
+| `floci` | Image `floci/floci:latest`; network `cloud`; port `127.0.0.1:${FLOCI_PORT}` → `${FLOCI_INNER_PORT}`; data volume `../data` → `${FLOCI_STORAGE_PERSISTENT_PATH}`. Healthcheck comes from the image (used by Compose `service_healthy`). |
+| `aws-cli` | Profile `tools`; `amazon/aws-cli:latest` on `cloud`; `depends_on` floci with `condition: service_healthy`. |
+| `cloud` | Bridge network shared by stack services. |
+
+## Environment variables
+
+Set in `infra/compose/.env`:
+
+| Variable | Default (this repo) | Purpose |
+|----------|---------------------|---------|
+| `FLOCI_PORT` | `4566` | Host port |
+| `FLOCI_INNER_PORT` | `4566` | Container port |
+| `FLOCI_STORAGE_MODE` | `persistent` | Keep state on disk between restarts |
+| `FLOCI_STORAGE_PERSISTENT_PATH` | `/app/data` | Path inside the container (mounted from `infra/data`) |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `test` | For the `aws-cli` service |
+| `AWS_DEFAULT_REGION` | `ap-south-1` | Region for CLI in Compose |
+| `AWS_ENDPOINT_URL` | `http://floci:4566` | Endpoint for `aws-cli` on the Docker network |
+| `AWS_PAGER` | `""` | Disable pager in non-interactive runs |
+
+## Operations
+
+```bash
+# Logs
+docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env logs -f floci
+
+# Stop (removes containers; `cloud` network is recreated on next up)
+docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env down
+
+# Reset all emulated state (destructive; leaves infra/data/.gitkeep)
+docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env down
+rm -rf infra/data/*
+```
+
+## Notes
+
+- `infra/data/**` is gitignored; it holds JSON/WAL files for emulated AWS resources.
+- Floci is bound to loopback only — not exposed on all interfaces.
+- For ElastiCache, RDS, Lambda against real sidecar containers, or ECR push/pull workflows, see the [upstream Docker Compose guide](https://floci.io/floci/configuration/docker-compose/) (extra ports, Docker socket, networks).
+
+## About Floci
+
+[Floci](https://floci.io/floci/) emulates a broad set of AWS services (S3, SQS, DynamoDB, Lambda, IAM, API Gateway, and many more) behind one HTTP endpoint. It is aimed at local development and CI without cloud cost or vendor lock-in.

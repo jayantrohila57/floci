@@ -4,16 +4,32 @@ services:
   floci:
     container_name: floci
     image: floci/floci:latest
+    networks:
+      - cloud
     ports:
       - "127.0.0.1:${FLOCI_PORT}:${FLOCI_INNER_PORT}"
+    environment:
+      FLOCI_STORAGE_MODE: ${FLOCI_STORAGE_MODE}
+      FLOCI_STORAGE_PERSISTENT_PATH: ${FLOCI_STORAGE_PERSISTENT_PATH}
+    volumes:
+      - ../data:${FLOCI_STORAGE_PERSISTENT_PATH}
 
   aws-cli:
     container_name: aws-cli
     image: amazon/aws-cli:latest
     profiles: ["tools"]
+    networks:
+      - cloud
     environment:
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
       AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
       AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL}
-      AWS_PAGER: "${AWS_PAGER}" 
+      AWS_PAGER: "${AWS_PAGER}"
+    depends_on:
+      floci:
+        condition: service_healthy
+
+networks:
+  cloud:
+    driver: bridge
