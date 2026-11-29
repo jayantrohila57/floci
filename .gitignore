@@ -11,6 +11,9 @@ infra/data/*
 infra/backups/*
 !infra/backups/.gitkeep
 
+# Temporary restoration data
+infra/restore-staging*
+
 # OS / editors
 .DS_Store
 Thumbs.db

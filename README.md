@@ -28,7 +28,7 @@ floci/
 │   ├── compose/     # compose.yaml, .env.example, environments/, networks/, services/
 │   ├── data/        # persistent emulator state (gitignored)
 │   └── backups/     # tar backups from scripts/backup.sh (gitignored)
-├── scripts/         # helpers + script runner (`run`)
+├── scripts/         # deploy/stop/backup/restore + `run`; `lib/` shared helpers
 └── src/             # your application code
 ```
 
@@ -84,8 +84,12 @@ bash scripts/health.sh
 
 | Script | What it does |
 |--------|----------------|
-| `health` | Prints the Floci image healthcheck definition (`docker inspect floci`). Same check Compose uses for `condition: service_healthy`. Stack must be up (`container_name: floci`). |
-| `backup` | Stops `floci`, archives `infra/data` to a timestamped dir under `infra/backups/` with `checksum.sha256`, then restarts `floci`. Requires stack up and local `.env`. |
+| `deploy` | Validates Compose (`config`), runs `up -d --wait`, prints `ps`. Uses an operation lock under `infra/backups/.operation-lock`. |
+| `stop` | Gracefully stops all compose services (`stop -t 30`) with the same lock. |
+| `status` | `docker compose ps -a` for the stack. |
+| `health` | Floci container status, health, and restart count (`docker inspect`). |
+| `backup` | Stops `floci`, archives `infra/data` to `infra/backups/<timestamp>/` with `checksum.sha256`, restarts `floci`. Locked; uses `scripts/lib/backup.sh`. |
+| `restore` | Restore from a backup dir: verify checksum, confirm interactively, safety backup, replace `infra/data`, rollback on failure. Requires `sudo` for data moves. |
 
 Add new scripts as `scripts/<name>.sh` with a `#!/usr/bin/env bash` shebang; they are picked up by `./scripts/run <name>` automatically.
 
@@ -212,18 +216,27 @@ Copy [`infra/compose/.env.example`](infra/compose/.env.example) to `infra/compos
 
 ## Operations
 
+Prefer **`./scripts/run`** for lifecycle and DR (shared lock prevents overlapping backup/restore/deploy):
+
+```bash
+./scripts/run deploy    # up --wait
+./scripts/run status
+./scripts/run health
+./scripts/run backup
+./scripts/run restore infra/backups/<timestamp-dir>
+./scripts/run stop      # compose stop (containers kept)
+```
+
+Lower-level Compose:
+
 ```bash
 # Logs
 docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env logs -f floci
 
-# Stop (removes containers; `cloud` network is recreated on next up)
+# Remove containers (`cloud` network recreated on next up)
 docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env down
 
-# Backup emulator data (stops floci briefly; output under infra/backups/)
-./scripts/run backup
-
-# Reset all emulated state (destructive; leaves infra/data/.gitkeep)
-docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env down
+# Reset emulator state without restore (destructive; leaves infra/data/.gitkeep)
 rm -rf infra/data/*
 ```
 

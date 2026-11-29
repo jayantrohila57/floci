@@ -12,6 +12,24 @@ _Nothing yet._
 
 ---
 
+## 0.5.0 — 2026-11-29
+
+Automate deploy, stop, status, backup, and disaster recovery via scripts.
+
+### Added
+
+- **`scripts/deploy.sh`**, **`stop.sh`**, **`status.sh`**, **`restore.sh`**
+- **`scripts/lib/`** — `compose.sh`, `lock.sh`, `backup.sh` (shared Compose argv, mutex, tarball + checksum)
+
+### Changed
+
+- **`backup.sh`** — operation lock, shared `create_backup`, improved EXIT cleanup
+- **`health.sh`** — container status, health, and restart count
+- **`.gitignore`** — `infra/restore-staging*`
+- **README** — script table and operations workflow
+
+---
+
 ## 0.4.0 — 2026-11-29
 
 Backup helper for persistent emulator state.

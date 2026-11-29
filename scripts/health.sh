@@ -2,4 +2,5 @@
 
 set -euo pipefail
 
-docker inspect floci --format '{{json .Config.Healthcheck}}'
+docker inspect floci --format \
+  'Status: {{.State.Status}} | Health: {{.State.Health.Status}} | Restarts: {{.RestartCount}}'

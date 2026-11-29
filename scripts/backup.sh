@@ -5,6 +5,12 @@ umask 077
 
 cd "$(dirname "$0")/.."
 
+source scripts/lib/lock.sh
+source scripts/lib/backup.sh
+
+acquire_lock
+trap release_lock EXIT
+
 compose=(
   docker compose
   --env-file infra/compose/.env
@@ -14,25 +20,20 @@ compose=(
 # Require a running instance
 "${compose[@]}" ps --status running --services | grep -qx floci
 
-# Restart Floci even if backup fails
-trap '"${compose[@]}" up -d --wait floci' EXIT
+# Restart Floci and release lock
+cleanup() {
+  local status=$?
+
+  "${compose[@]}" up -d --wait floci || status=1
+  release_lock || status=1
+
+  exit "$status"
+}
+
+trap cleanup EXIT
 
 # Stop gracefully
 "${compose[@]}" stop -t 30 floci
 
-# Create backup
-backup=$(mktemp -d "infra/backups/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
-
-tar -czf "$backup/data.tar.gz" -C infra data
-
-# Generate portable checksum (Linux and macOS)
-(
-  cd "$backup"
-  if command -v sha256sum >/dev/null; then
-    sha256sum data.tar.gz > checksum.sha256
-  else
-    shasum -a 256 data.tar.gz > checksum.sha256
-  fi
-)
-
-echo "Backup created: $backup"
+# Create backup using shared function
+create_backup
