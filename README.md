@@ -26,7 +26,8 @@ floci/
 ├── CHANGELOG.md
 ├── infra/
 │   ├── compose/     # compose.yaml, .env.example, environments/, networks/, services/
-│   └── data/        # persistent emulator state (gitignored)
+│   ├── data/        # persistent emulator state (gitignored)
+│   └── backups/     # tar backups from scripts/backup.sh (gitignored)
 ├── scripts/         # helpers + script runner (`run`)
 └── src/             # your application code
 ```
@@ -84,6 +85,7 @@ bash scripts/health.sh
 | Script | What it does |
 |--------|----------------|
 | `health` | Prints the Floci image healthcheck definition (`docker inspect floci`). Same check Compose uses for `condition: service_healthy`. Stack must be up (`container_name: floci`). |
+| `backup` | Stops `floci`, archives `infra/data` to a timestamped dir under `infra/backups/` with `checksum.sha256`, then restarts `floci`. Requires stack up and local `.env`. |
 
 Add new scripts as `scripts/<name>.sh` with a `#!/usr/bin/env bash` shebang; they are picked up by `./scripts/run <name>` automatically.
 
@@ -217,6 +219,9 @@ docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env logs 
 # Stop (removes containers; `cloud` network is recreated on next up)
 docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env down
 
+# Backup emulator data (stops floci briefly; output under infra/backups/)
+./scripts/run backup
+
 # Reset all emulated state (destructive; leaves infra/data/.gitkeep)
 docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env down
 rm -rf infra/data/*
@@ -225,7 +230,7 @@ rm -rf infra/data/*
 ## Notes
 
 - `infra/compose/.env` is gitignored — use `.env.example` as the template.
-- `infra/data/**` is gitignored; it holds JSON/WAL files for emulated AWS resources.
+- `infra/data/**` and `infra/backups/**` are gitignored; backups are created by `./scripts/run backup`.
 - Floci is bound to loopback only — not exposed on all interfaces.
 - For ElastiCache, RDS, Lambda against real sidecar containers, or ECR push/pull workflows, see the [upstream Docker Compose guide](https://floci.io/floci/configuration/docker-compose/) (extra ports, Docker socket, networks).
 

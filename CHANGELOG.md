@@ -12,6 +12,22 @@ _Nothing yet._
 
 ---
 
+## 0.4.0 — 2026-11-29
+
+Backup helper for persistent emulator state.
+
+### Added
+
+- **`scripts/backup.sh`** — stop `floci`, tarball `infra/data` into `infra/backups/<timestamp>/`, SHA-256 checksum, restart `floci` on exit
+- **`infra/backups/.gitkeep`** — local backup output (contents gitignored)
+
+### Changed
+
+- **`.gitignore`** — ignore `infra/backups/*`, keep `.gitkeep`
+- **README** — layout, `backup` in script table, operations note
+
+---
+
 ## 0.3.1 — 2026-11-29
 
 Document how to write commits and pick SemVer bumps in this repo.

@@ -7,6 +7,10 @@
 infra/data/*
 !infra/data/.gitkeep
 
+# Backups (keep .gitkeep)
+infra/backups/*
+!infra/backups/.gitkeep
+
 # OS / editors
 .DS_Store
 Thumbs.db
