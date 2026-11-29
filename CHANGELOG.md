@@ -12,14 +12,32 @@ _Nothing yet._
 
 ---
 
+## 0.5.2 — 2026-11-29
+
+Document Ubuntu validation and tighten restore rollback handling.
+
+### Changed
+
+- **`restore.sh`** — use `scripts/lib/compose.sh`; explicit `|| exit 1` in rollback; print recovery dir on rollback failure; progress messages
+- **README** — immutable digests, validation matrix, DR table (lock, stale lock, rollback), limitations (local backups, RPO/RTO, macOS pending)
+- **CHANGELOG** — validation notes under 0.5.1 retained; 0.5.2 documents this release
+
+---
+
 ## 0.5.1 — 2026-11-29
 
 Pin container images by digest in committed env templates.
 
 ### Changed
 
-- **`.env.example`**, **`environments/ubuntu.env`**, **`environments/macos.env`** — `FLOCI_IMAGE` and `AWS_CLI_IMAGE` use `@sha256` digests instead of `:latest`
+- **`.env.example`**, **`environments/ubuntu.env`**, **`environments/macos.env`** — `FLOCI_IMAGE` and `AWS_CLI_IMAGE` use immutable `@sha256` digests (no `:latest` in committed templates)
 - **README** — env table and compose services describe image vars and pinning
+
+### Validated (Ubuntu)
+
+- Fresh installation and persistence across stop/start
+- Backup and restore with post-recovery resource identity preserved
+- Automatic rollback on failed restore with explicit rollback-failure messaging
 
 ---
 

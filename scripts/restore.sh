@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -7,14 +8,9 @@ cd "$(dirname "$0")/.."
 
 source scripts/lib/lock.sh
 source scripts/lib/backup.sh
+source scripts/lib/compose.sh
 
 backup="${1:?Provide a backup directory}"
-
-compose=(
-  docker compose
-  --env-file infra/compose/.env
-  -f infra/compose/compose.yaml
-)
 
 staging=""
 rollback=""
@@ -30,23 +26,24 @@ cleanup() {
     echo "Restoration failed. Attempting rollback..."
 
     if (
-      set -e
-
-      "${compose[@]}" stop -t 30 floci
+      "${compose[@]}" stop -t 30 floci || exit 1
 
       if [[ -d "$rollback/data" ]]; then
         if [[ -d infra/data ]]; then
-          sudo mv infra/data "$rollback/failed-data"
+          sudo mv infra/data "$rollback/failed-data" || exit 1
         fi
 
-        sudo mv "$rollback/data" infra/data
+        sudo mv "$rollback/data" infra/data || exit 1
       fi
 
-      "${compose[@]}" up -d --force-recreate --wait floci
+      test -d infra/data || exit 1
+
+      "${compose[@]}" up -d --force-recreate --wait floci || exit 1
     ); then
       echo "Rollback completed."
     else
       echo "Rollback failed. Manual recovery required." >&2
+      echo "Recovery directory: $rollback" >&2
       status=1
     fi
   fi
@@ -63,6 +60,8 @@ cleanup() {
 trap cleanup EXIT
 
 # Verify backup integrity
+echo "Verifying backup integrity..."
+
 (
   cd "$backup"
 
@@ -74,6 +73,8 @@ trap cleanup EXIT
 )
 
 # Extract backup
+echo "Extracting backup into staging directory..."
+
 staging=$(mktemp -d infra/backups/restore-staging.XXXXXX)
 
 tar -xzpf "$backup/data.tar.gz" -C "$staging"
@@ -88,23 +89,32 @@ if [[ "$confirm" != "y" ]]; then
   exit 0
 fi
 
+# Prepare rollback directory
 rollback=$(mktemp -d infra/backups/pre-restore.XXXXXX)
 
 sudo -v
 
 # Stop Floci
+echo "Stopping Floci..."
+
 recovery_required=true
+
 "${compose[@]}" stop -t 30 floci
 
 # Create safety backup without acquiring another lock
 echo "Creating safety backup..."
+
 create_backup
 
 # Replace persistent data
+echo "Restoring persistent data..."
+
 sudo mv infra/data "$rollback/data"
 mv "$staging/data" infra/data
 
 # Restart and validate
+echo "Starting and validating infrastructure..."
+
 "${compose[@]}" up -d --force-recreate --wait floci
 
 recovery_required=false

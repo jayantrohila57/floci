@@ -45,8 +45,11 @@ This repo wires Floci with:
 From the repository root:
 
 ```bash
-cp infra/compose/.env.example infra/compose/.env   # or environments/ubuntu.env | macos.env
+cp infra/compose/.env.example infra/compose/.env
+# Ubuntu (validated): cp infra/compose/environments/ubuntu.env infra/compose/.env
+# macOS template:      cp infra/compose/environments/macos.env infra/compose/.env
 docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env up -d
+# or: ./scripts/run deploy
 ```
 
 Check status and health:
@@ -89,7 +92,7 @@ bash scripts/health.sh
 | `status` | `docker compose ps -a` for the stack. |
 | `health` | Floci container status, health, and restart count (`docker inspect`). |
 | `backup` | Stops `floci`, archives `infra/data` to `infra/backups/<timestamp>/` with `checksum.sha256`, restarts `floci`. Locked; uses `scripts/lib/backup.sh`. |
-| `restore` | Restore from a backup dir: verify checksum, confirm interactively, safety backup, replace `infra/data`, rollback on failure. Requires `sudo` for data moves. |
+| `restore` | Verify `checksum.sha256`, stage tarball, confirm interactively, pre-restore safety backup, swap `infra/data`, recreate `floci`. On failure, automatic rollback to pre-restore snapshot with explicit errors if rollback fails. Requires `sudo` for data moves. |
 
 Add new scripts as `scripts/<name>.sh` with a `#!/usr/bin/env bash` shebang; they are picked up by `./scripts/run <name>` automatically.
 
@@ -207,8 +210,8 @@ Copy [`infra/compose/.env.example`](infra/compose/.env.example) to `infra/compos
 | `FLOCI_RESTART_POLICY` | `unless-stopped` | Docker restart policy for `floci` |
 | `FLOCI_LOG_MAX_SIZE` / `FLOCI_LOG_MAX_FILES` | `10m` / `3` | Docker log rotation for `floci` |
 | `FLOCI_LOG_LEVEL` | `INFO` | Quarkus log level (`QUARKUS_LOG_LEVEL` in container) |
-| `FLOCI_IMAGE` | pinned digest in `.env.example` | Floci image reference (`repo@sha256:…` or `:latest`) |
-| `AWS_CLI_IMAGE` | pinned digest in `.env.example` | Image for `aws-cli` profile |
+| `FLOCI_IMAGE` | `floci/floci@sha256:…` in templates | Immutable digest in `.env.example` and `environments/*`; override in local `.env` if needed |
+| `AWS_CLI_IMAGE` | `amazon/aws-cli@sha256:…` in templates | Same pinning policy as `FLOCI_IMAGE` |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `test` | For the `aws-cli` service |
 | `AWS_DEFAULT_REGION` | `ap-south-1` | Region for CLI in Compose |
 | `AWS_ENDPOINT_URL` | `http://floci:4566` | Endpoint for `aws-cli` on the Docker network |
@@ -239,6 +242,44 @@ docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env down
 # Reset emulator state without restore (destructive; leaves infra/data/.gitkeep)
 rm -rf infra/data/*
 ```
+
+## Image pinning
+
+Committed templates (`.env.example`, `environments/ubuntu.env`, `environments/macos.env`) pin **immutable digests** for `FLOCI_IMAGE` and `AWS_CLI_IMAGE`. Local `infra/compose/.env` is gitignored — copy a template and keep digests unless you intentionally move to a newer image.
+
+Update digests when upgrading images: pull or inspect the target image, then set `repo@sha256:…` in `.env` and re-run `./scripts/run deploy`.
+
+## Validation status
+
+| Area | Status | Notes |
+|------|--------|--------|
+| Fresh install | **Passed (Ubuntu)** | Clone → env copy → `./scripts/run deploy` → smoke AWS calls |
+| Persistence | **Passed (Ubuntu)** | Stop/start and container recreate; emulator state remains under `infra/data` |
+| Backup | **Passed (Ubuntu)** | `./scripts/run backup` produces `data.tar.gz` + `checksum.sha256` |
+| Restore | **Passed (Ubuntu)** | Restore from backup; post-restore smoke tests succeed |
+| Resource identity after recovery | **Passed (Ubuntu)** | S3 buckets, queues, and other emulated resources match pre-backup identifiers after restore |
+| macOS runtime | **Pending** | `macos.env` uses the same digests; full deploy/backup/restore not yet re-validated on macOS |
+
+## Backup and disaster recovery
+
+**Scope:** On-machine recovery of `infra/data` only (see [limitations](#limitations)).
+
+| Mechanism | Behavior |
+|-----------|----------|
+| **Checksum** | `sha256sum` / `shasum -a 256` on every backup archive before restore |
+| **Safety backup** | `restore` calls `create_backup` before replacing data |
+| **Rollback** | If restore fails while `recovery_required` is set, `restore.sh` stops `floci`, swaps back the pre-restore `rollback/data` tree, recreates the container, and prints *Manual recovery required* if rollback itself fails (including `rollback` path) |
+| **Identity** | Restoration replaces the persistence tree in place; emulated AWS resource IDs/URLs tied to that state are preserved when recovery succeeds |
+| **Operation lock** | `deploy`, `stop`, `backup`, and `restore` use `infra/backups/.operation-lock` (PID file) so only one mutating script runs at a time |
+| **Stale lock** | If lock exists but the PID is dead, scripts report *Possible stale lock* — inspect and remove `infra/backups/.operation-lock` manually before retrying |
+
+## Limitations
+
+- **Local-only backups** — archives live under `infra/backups/` on the host; no remote or off-site replication in this repo.
+- **RPO / RTO** — recovery point and time objectives are **not measured**; depend on when you last ran `./scripts/run backup` and how long restore + `up --wait` take on your machine.
+- **macOS** — digest-pinned `macos.env` is provided; **runtime validation on macOS is pending** (Ubuntu is the reference platform today).
+- **Restore privileges** — `restore` uses `sudo` to move `infra/data`; not suitable for unattended runs without prior `sudo` authorization.
+- **Interactive restore** — confirmation prompt (`[y/N]`); cancel is safe and leaves state unchanged.
 
 ## Notes
 
