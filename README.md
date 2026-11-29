@@ -25,7 +25,7 @@ floci/
 ├── VERSION          # current repo version (see Releases)
 ├── CHANGELOG.md
 ├── infra/
-│   ├── compose/     # compose.yaml, .env.example, networks/, services/
+│   ├── compose/     # compose.yaml, .env.example, environments/, networks/, services/
 │   └── data/        # persistent emulator state (gitignored)
 ├── scripts/         # helpers + script runner (`run`)
 └── src/             # your application code
@@ -44,7 +44,7 @@ This repo wires Floci with:
 From the repository root:
 
 ```bash
-cp infra/compose/.env.example infra/compose/.env   # first time; edit if needed
+cp infra/compose/.env.example infra/compose/.env   # or environments/ubuntu.env | macos.env
 docker compose -f infra/compose/compose.yaml --env-file infra/compose/.env up -d
 ```
 
@@ -199,6 +199,10 @@ Copy [`infra/compose/.env.example`](infra/compose/.env.example) to `infra/compos
 | `FLOCI_CPU_LIMIT` | `2.0` | CPU quota for the `floci` service |
 | `FLOCI_MEMORY_LIMIT` | `512m` | Memory cap for the `floci` service |
 | `FLOCI_RESTART_POLICY` | `unless-stopped` | Docker restart policy for `floci` |
+| `FLOCI_LOG_MAX_SIZE` / `FLOCI_LOG_MAX_FILES` | `10m` / `3` | Docker log rotation for `floci` |
+| `FLOCI_LOG_LEVEL` | `INFO` | Quarkus log level (`QUARKUS_LOG_LEVEL` in container) |
+| `FLOCI_IMAGE` | `floci/floci:latest` | Floci image (pin digest in local `.env` if desired) |
+| `AWS_CLI_IMAGE` | `amazon/aws-cli:latest` | Image for `aws-cli` profile |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `test` | For the `aws-cli` service |
 | `AWS_DEFAULT_REGION` | `ap-south-1` | Region for CLI in Compose |
 | `AWS_ENDPOINT_URL` | `http://floci:4566` | Endpoint for `aws-cli` on the Docker network |

@@ -12,6 +12,26 @@ _Nothing yet._
 
 ---
 
+## 0.3.0 — 2026-11-29
+
+Configurable images, logging, and OS env presets.
+
+### Added
+
+- **`infra/compose/environments/`** — `ubuntu.env` and `macos.env` starter copies
+
+### Changed
+
+- **`floci` service** — `FLOCI_IMAGE`, `QUARKUS_LOG_LEVEL`, json-file log rotation options
+- **`aws-cli` service** — `AWS_CLI_IMAGE` from env
+- **`.env.example`** — log, image variables (defaults `:latest`)
+
+### Documentation
+
+- **README** — env table and `environments/` layout
+
+---
+
 ## 0.2.3 — 2026-11-29
 
 Personal GitHub account conventions for this repo.

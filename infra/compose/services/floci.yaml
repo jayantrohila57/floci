@@ -1,7 +1,7 @@
 services:
   floci:
     container_name: floci
-    image: floci/floci:latest
+    image: ${FLOCI_IMAGE}
     networks:
       - cloud
     ports:
@@ -9,6 +9,8 @@ services:
     environment:
       FLOCI_STORAGE_MODE: ${FLOCI_STORAGE_MODE}
       FLOCI_STORAGE_PERSISTENT_PATH: ${FLOCI_STORAGE_PERSISTENT_PATH}
+      QUARKUS_LOG_LEVEL: ${FLOCI_LOG_LEVEL}
+      
     volumes:
       - ../data:${FLOCI_STORAGE_PERSISTENT_PATH}
     cpus: ${FLOCI_CPU_LIMIT}
@@ -30,3 +32,10 @@ services:
     tmpfs:
       - /tmp
       - /var/tmp
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "${FLOCI_LOG_MAX_SIZE}"
+        max-file: "${FLOCI_LOG_MAX_FILES}"
+        

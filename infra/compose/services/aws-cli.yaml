@@ -1,7 +1,7 @@
 services:
   aws-cli:
     container_name: aws-cli
-    image: amazon/aws-cli:latest
+    image: ${AWS_CLI_IMAGE}
     profiles: ["tools"]
     networks:
       - cloud
