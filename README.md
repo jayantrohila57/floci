@@ -188,8 +188,8 @@ aws dynamodb create-table \
 
 | Service | Role |
 |---------|------|
-| `floci` | Image `floci/floci:latest`; network `cloud`; localhost port; persistent `../data` mount; CPU/RAM/restart from env; read-only root + `tmpfs` (`/tmp`, `/var/tmp`); capabilities dropped except minimal set. Image healthcheck drives `service_healthy`. |
-| `aws-cli` | Profile `tools`; `amazon/aws-cli:latest` on `cloud`; `depends_on` floci with `condition: service_healthy`. |
+| `floci` | Image from `FLOCI_IMAGE`; network `cloud`; localhost port; persistent `../data` mount; CPU/RAM/restart from env; read-only root + `tmpfs` (`/tmp`, `/var/tmp`); capabilities dropped except minimal set. Image healthcheck drives `service_healthy`. |
+| `aws-cli` | Profile `tools`; image from `AWS_CLI_IMAGE` on `cloud`; `depends_on` floci with `condition: service_healthy`. |
 | `cloud` | Bridge network shared by stack services. |
 
 ## Environment variables
@@ -207,8 +207,8 @@ Copy [`infra/compose/.env.example`](infra/compose/.env.example) to `infra/compos
 | `FLOCI_RESTART_POLICY` | `unless-stopped` | Docker restart policy for `floci` |
 | `FLOCI_LOG_MAX_SIZE` / `FLOCI_LOG_MAX_FILES` | `10m` / `3` | Docker log rotation for `floci` |
 | `FLOCI_LOG_LEVEL` | `INFO` | Quarkus log level (`QUARKUS_LOG_LEVEL` in container) |
-| `FLOCI_IMAGE` | `floci/floci:latest` | Floci image (pin digest in local `.env` if desired) |
-| `AWS_CLI_IMAGE` | `amazon/aws-cli:latest` | Image for `aws-cli` profile |
+| `FLOCI_IMAGE` | pinned digest in `.env.example` | Floci image reference (`repo@sha256:…` or `:latest`) |
+| `AWS_CLI_IMAGE` | pinned digest in `.env.example` | Image for `aws-cli` profile |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `test` | For the `aws-cli` service |
 | `AWS_DEFAULT_REGION` | `ap-south-1` | Region for CLI in Compose |
 | `AWS_ENDPOINT_URL` | `http://floci:4566` | Endpoint for `aws-cli` on the Docker network |

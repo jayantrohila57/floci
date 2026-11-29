@@ -12,6 +12,17 @@ _Nothing yet._
 
 ---
 
+## 0.5.1 — 2026-11-29
+
+Pin container images by digest in committed env templates.
+
+### Changed
+
+- **`.env.example`**, **`environments/ubuntu.env`**, **`environments/macos.env`** — `FLOCI_IMAGE` and `AWS_CLI_IMAGE` use `@sha256` digests instead of `:latest`
+- **README** — env table and compose services describe image vars and pinning
+
+---
+
 ## 0.5.0 — 2026-11-29
 
 Automate deploy, stop, status, backup, and disaster recovery via scripts.
