@@ -329,3 +329,11 @@ git describe --tags --always
 ## About Floci
 
 [Floci](https://floci.io/floci/) emulates a broad set of AWS services (S3, SQS, DynamoDB, Lambda, IAM, API Gateway, and many more) behind one HTTP endpoint. It is aimed at local development and CI without cloud cost or vendor lock-in.
+
+## Project completion
+
+**MVP: 100% (5/5)** · **Overall: 83% (5/6)** — milestone-based estimate, 2026-12-28.
+
+The validation matrix documents five passed Ubuntu checkpoints: fresh installation, persistence, backup, restore, and resource identity after recovery. macOS runtime validation remains pending. See [validation status](#validation-status); off-site replication and measured RPO/RTO remain explicitly outside this baseline.
+
+Milestones are equally weighted; this is an evidence-based scope snapshot, not a time estimate or certification of untested functionality.
